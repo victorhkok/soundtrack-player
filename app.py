@@ -1917,6 +1917,24 @@ def _set_auth_cookie(resp, username):
     return resp
 
 
+@app.route('/api/lx/sources')
+def lx_sources_list():
+    from lx_sources import list_sources
+    return jsonify({'sources': list_sources()})
+
+@app.route('/api/lx/url')
+def lx_url():
+    from lx_sources import resolve_url
+    url, err = resolve_url(
+        request.args.get('source', 'quandouyao'),
+        request.args.get('platform', 'wy'),
+        {'name': request.args.get('name', ''), 'singer': request.args.get('singer', ''),
+         'songmid': request.args.get('id', ''), 'id': request.args.get('id', '')},
+        request.args.get('quality', '320k'))
+    if url:
+        return jsonify({'url': url})
+    return jsonify({'error': err}), 502
+
 @app.route('/api/version')
 def api_version():
     return jsonify({'version': VERSION})
