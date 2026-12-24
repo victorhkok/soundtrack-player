@@ -2995,6 +2995,19 @@ def _refresh_entry(entry):
                              use_library=False, use_cache=False, min_score=0.6)
     _timing_log(f'stream refresh sec={time.time()-refresh_t0:.2f} ok={bool(fresh)} title={title!r}')
     if not fresh:
+        # LX fallback: resolve via lx_sources scripts (quandouyao first)
+        try:
+            from lx_sources import resolve_url as _lx_resolve
+            for _src in ('quandouyao', 'lx', 'nianxin'):
+                _url, _err = _lx_resolve(_src, 'wy', {'name': title, 'singer': artist})
+                if _url:
+                    song.download_url = _url
+                    entry['headers'] = {}
+                    entry['cookies'] = {}
+                    _timing_log(f'stream refresh lx ok src={_src} title={title!r}')
+                    return True
+        except Exception as _e:
+            _timing_log(f'stream refresh lx err={_e!r}')
         entry['_refresh_failed_at'] = time.time()
         return False
     new_song, source = fresh
